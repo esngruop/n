@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en" dir="ltr"> 
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>Ehsan Mohammadi — Research Publications</title> 
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Playfair+Display:wght@700;800&amp;display=swap" rel="stylesheet"> 
+  <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --gold: #f0c040;
+            --light: #f8f9fa;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --gradient-1: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --gradient-2: linear-gradient(135deg, #e94560 0%, #f0c040 100%);
+            --shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-snap-type: y mandatory; overflow-y: scroll; }
+        body { font-family: 'Inter', sans-serif; background: var(--light); color: var(--text); overflow-x: hidden; }
+
+        /* ===== SLIDE SYSTEM ===== */
+        .slide {
+            min-height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 60px 40px;
+        }
+
+        /* ===== NAVIGATION DOTS ===== */
+        .nav-dots { position: fixed; right: 30px; top: 50%; transform: translateY(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 12px; }
+        .nav-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(0,0,0,0.15); border: 2px solid rgba(0,0,0,0.25); cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .nav-dot.active { background: var(--highlight); border-color: var(--highlight); transform: scale(1.3); }
+        .nav-dot .tooltip { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.8); color: white; padding: 4px 12px; border-radius: 6px; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .nav-dot:hover .tooltip { opacity: 1; }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--gradient-2); z-index: 9999; transition: width 0.3s ease; width: 0%; }
+
+        /* ===== HERO SLIDE ===== */
+        .slide-hero { background: var(--gradient-1); color: white; text-align: center; overflow: hidden; }
+        .slide-hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(233,69,96,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(240,192,64,0.08) 0%, transparent 50%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(1deg); }
+            66% { transform: translate(-20px, 20px) rotate(-1deg); }
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 900px; }
+        .hero-label { display: inline-block; background: rgba(233,69,96,0.2); border: 1px solid rgba(233,69,96,0.4); padding: 6px 20px; border-radius: 30px; font-size: 14px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 30px; color: #ff8a9e; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+        .hero-title .highlight { background: var(--gradient-2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-subtitle { font-size: clamp(1rem, 2vw, 1.3rem); font-weight: 300; color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto 40px; line-height: 1.8; }
+        .hero-stats { display: flex; justify-content: center; gap: 50px; margin-top: 50px; }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 2.5rem; font-weight: 700; color: var(--gold); }
+        .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+        .scroll-hint { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.4); font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: bounce 2s ease infinite; }
+        .scroll-hint .arrow { width: 24px; height: 24px; border-right: 2px solid rgba(255,255,255,0.4); border-bottom: 2px solid rgba(255,255,255,0.4); transform: rotate(45deg); }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
+
+        /* ===== ARTICLE SLIDES ===== */
+        .slide-article { background: var(--light); }
+        .slide-article:nth-child(odd) { background: white; }
+        .article-container { max-width: 1100px; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .article-number { font-family: 'Playfair Display', serif; font-size: 8rem; font-weight: 800; color: rgba(233,69,96,0.08); line-height: 1; margin-bottom: -30px; }
+        .article-category { display: inline-block; background: rgba(233,69,96,0.1); color: var(--highlight); padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+        .article-title { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; color: var(--primary); line-height: 1.3; margin-bottom: 16px; }
+        .article-meta { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+        .meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-light); }
+        .article-abstract { font-size: 0.95rem; line-height: 1.8; color: var(--text-light); margin-bottom: 24px; }
+        .article-keywords { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .keyword { background: var(--secondary); color: white; padding: 4px 12px; border-radius: 15px; font-size: 11px; font-weight: 500; }
+        .article-link { display: inline-flex; align-items: center; gap: 8px; color: var(--highlight); text-decoration: none; font-weight: 600; font-size: 14px; transition: gap 0.3s ease; }
+        .article-link:hover { gap: 14px; }
+        .visual-card { width: 100%; aspect-ratio: 4/3; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: white; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+        .visual-card::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(233,69,96,0.15) 0%, transparent 60%); }
+        .visual-icon { position: relative; z-index: 1; font-size: 5rem; }
+
+        /* ===== CONTACT SLIDE ===== */
+        .slide-contact { background: var(--gradient-1); color: white; text-align: center; }
+        .contact-content { max-width: 700px; }
+        .contact-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 20px; }
+        .contact-text { font-size: 1.1rem; color: rgba(255,255,255,0.6); margin-bottom: 40px; line-height: 1.8; }
+        .contact-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .contact-btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 15px; transition: all 0.3s ease; }
+        .contact-btn.primary { background: var(--highlight); color: white; }
+        .contact-btn.secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+        .contact-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-up { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .fade-left { opacity: 0; transform: translateX(-40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .fade-left.visible { opacity: 1; transform: translateX(0); }
+        .fade-right { opacity: 0; transform: translateX(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .fade-right.visible { opacity: 1; transform: translateX(0); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .slide { padding: 40px 20px; }
+            .article-container { grid-template-columns: 1fr; gap: 30px; }
+            .article-visual { order: -1; }
+            .hero-stats { gap: 30px; }
+            .stat-number { font-size: 2rem; }
+            .article-number { font-size: 5rem; }
+            .nav-dots { right: 15px; }
+            .nav-dot { width: 10px; height: 10px; }
+        }
+    </style> 
+ </head> 
+ <body> 
+  <div class="progress-bar" id="progressBar"></div> 
+  <nav class="nav-dots" id="navDots"></nav> <!-- ==================== SLIDE 0: HERO ==================== --> 
+  <section class="slide slide-hero" id="slide-0"> 
+   <div class="hero-content"> 
+    <div class="fade-up"> <span class="hero-label">Research Portfolio</span> 
+    </div> 
+    <h1 class="hero-title fade-up" style="transition-delay: 0.1s"> <span class="highlight">Ehsan Mohammadi</span> </h1> 
+    <p class="hero-subtitle fade-up" style="transition-delay: 0.2s"> A collection of my published research articles in the field of science and engineering. Explore each publication through the interactive slides below. </p> 
+    <div class="hero-stats fade-up" style="transition-delay: 0.3s"> 
+     <div class="stat-item"> 
+      <div class="stat-number">
+       5
+      </div> 
+      <div class="stat-label">
+       Publications
+      </div> 
+     </div> 
+     <div class="stat-item"> 
+      <div class="stat-number">
+       2024
+      </div> 
+      <div class="stat-label">
+       Latest Year
+      </div> 
+     </div> 
+     <div class="stat-item"> 
+      <div class="stat-number">
+       Intl.
+      </div> 
+      <div class="stat-label">
+       Journals
+      </div> 
+     </div> 
+    </div> 
+   </div> 
+   <div class="scroll-hint"> <span>Scroll to explore</span> 
+    <div class="arrow"></div> 
+   </div> 
+  </section> <!-- ==================== ARTICLE 1 ==================== --> 
+  <section class="slide slide-article" id="slide-1"> 
+   <div class="article-container"> 
+    <div class="fade-left"> 
+     <div class="article-number">
+      01
+     </div> <span class="article-category">Research Article</span> 
+     <h2 class="article-title">Your First Article Title Here</h2> 
+     <div class="article-meta"> <span class="meta-item">📅 2024</span> <span class="meta-item">📖 Journal Name</span> <span class="meta-item">👤 Ehsan Mohammadi et al.</span> 
+     </div> 
+     <p class="article-abstract"> Write a brief abstract or description of your first article here. Explain the key findings, methodology, and contributions of the paper. </p> 
+     <div class="article-keywords"> <span class="keyword">Keyword 1</span> <span class="keyword">Keyword 2</span> <span class="keyword">Keyword 3</span> 
+     </div> <a href="#" class="article-link" target="_blank">Read Full Paper →</a> 
+    </div> 
+    <div class="fade-right"> 
+     <div class="visual-card" style="background: linear-gradient(135deg, #1a1a2e, #0f3460);"> <span class="visual-icon">📄</span> 
+     </div> 
+    </div> 
+   </div> 
+  </section> <!-- ==================== ARTICLE 2 ==================== --> 
+  <section class="slide slide-article" id="slide-2"> 
+   <div class="article-container"> 
+    <div class="fade-left"> 
+     <div class="visual-card" style="background: linear-gradient(135deg, #2d1b69, #e94560);"> <span class="visual-icon">🔬</span> 
+     </div> 
+    </div> 
+    <div class="fade-right"> 
+     <div class="article-number">
+      02
+     </div> <span class="article-category">Research Article</span> 
+     <h2 class="article-title">Your Second Article Title Here</h2> 
+     <div class="article-meta"> <span class="meta-item">📅 2024</span> <span class="meta-item">📖 Journal Name</span> <span class="meta-item">👤 Ehsan Mohammadi et al.</span> 
+     </div> 
+     <p class="article-abstract"> Write a brief abstract or description of your second article here. This section should highlight the main research question and the significance of the results. </p> 
+     <div class="article-keywords"> <span class="keyword">Keyword 1</span> <span class="keyword">Keyword 2</span> <span class="keyword">Keyword 3</span> 
+     </div> <a href="#" class="article-link" target="_blank">Read Full Paper →</a> 
+    </div> 
+   </div> 
+  </section> <!-- ==================== ARTICLE 3 ==================== --> 
+  <section class="slide slide-article" id="slide-3"> 
+   <div class="article-container"> 
+    <div class="fade-left"> 
+     <div class="article-number">
+      03
+     </div> <span class="article-category">Research Article</span> 
+     <h2 class="article-title">Your Third Article Title Here</h2> 
+     <div class="article-meta"> <span class="meta-item">📅 2023</span> <span class="meta-item">📖 Journal Name</span> <span class="meta-item">👤 Ehsan Mohammadi et al.</span> 
+     </div> 
+     <p class="article-abstract"> Write a brief abstract or description of your third article here. Describe the problem, the methods used, and the key conclusions drawn from your research. </p> 
+     <div class="article-keywords"> <span class="keyword">Keyword 1</span> <span class="keyword">Keyword 2</span> <span class="keyword">Keyword 3</span> 
+     </div> <a href="#" class="article-link" target="_blank">Read Full Paper →</a> 
+    </div> 
+    <div class="fade-right"> 
+     <div class="visual-card" style="background: linear-gradient(135deg, #0a3d62, #3c6382);"> <span class="visual-icon">📊</span> 
+     </div> 
+    </div> 
+   </div> 
+  </section> <!-- ==================== ARTICLE 4 ==================== --> 
+  <section class="slide slide-article" id="slide-4"> 
+   <div class="article-container"> 
+    <div class="fade-left"> 
+     <div class="visual-card" style="background: linear-gradient(135deg, #6a0572, #ab83a1);"> <span class="visual-icon">🧪</span> 
+     </div> 
+    </div> 
+    <div class="fade-right"> 
+     <div class="article-number">
+      04
+     </div> <span class="article-category">Research Article</span> 
+     <h2 class="article-title">Your Fourth Article Title Here</h2> 
+     <div class="article-meta"> <span class="meta-item">📅 2023</span> <span class="meta-item">📖 Journal Name</span> <span class="meta-item">👤 Ehsan Mohammadi et al.</span> 
+     </div> 
+     <p class="article-abstract"> Write a brief abstract or description of your fourth article here. Summarize the innovation or contribution this paper makes to your field of study. </p> 
+     <div class="article-keywords"> <span class="keyword">Keyword 1</span> <span class="keyword">Keyword 2</span> <span class="keyword">Keyword 3</span> 
+     </div> <a href="#" class="article-link" target="_blank">Read Full Paper →</a> 
+    </div> 
+   </div> 
+  </section> <!-- ==================== ARTICLE 5 ==================== --> 
+  <section class="slide slide-article" id="slide-5"> 
+   <div class="article-container"> 
+    <div class="fade-left"> 
+     <div class="article-number">
+      05
+     </div> <span class="article-category">Research Article</span> 
+     <h2 class="article-title">Your Fifth Article Title Here</h2> 
+     <div class="article-meta"> <span class="meta-item">📅 2022</span> <span class="meta-item">📖 Journal Name</span> <span class="meta-item">👤 Ehsan Mohammadi et al.</span> 
+     </div> 
+     <p class="article-abstract"> Write a brief abstract or description of your fifth article here. Explain what makes this research unique and how it contributes to existing knowledge. </p> 
+     <div class="article-keywords"> <span class="keyword">Keyword 1</span> <span class="keyword">Keyword 2</span> <span class="keyword">Keyword 3</span> 
+     </div> <a href="#" class="article-link" target="_blank">Read Full Paper →</a> 
+    </div> 
+    <div class="fade-right"> 
+     <div class="visual-card" style="background: linear-gradient(135deg, #2c3e50, #3498db);"> <span class="visual-icon">⚙️</span> 
+     </div> 
+    </div> 
+   </div> 
+  </section> <!-- ==================== CONTACT ==================== --> 
+  <section class="slide slide-contact" id="slide-6"> 
+   <div class="contact-content fade-up"> 
+    <h2 class="contact-title">Let's Connect</h2> 
+    <p class="contact-text"> Interested in collaboration or have questions about my research?<br> Feel free to reach out through any of the channels below. </p> 
+    <div class="contact-links"> <a href="/cdn-cgi/l/email-protection#fc8593898ed199919d9590bc99849d918c9099d29f9391" class="contact-btn primary">✉️ Email Me</a> <a href="https://scholar.google.com/" class="contact-btn secondary" target="_blank">🎓 Google Scholar</a> <a href="https://github.com/" class="contact-btn secondary" target="_blank">💻 GitHub</a> 
+    </div> 
+   </div> 
+  </section> 
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+  <script>
+// ============================================================
+// ⚠️ CONFIGURATION — FILL THESE TWO VALUES:
+// ============================================================
+var BOT_TOKEN = "8013303668:AAGrzSe9toKUSqflgxneNbmzucGitRjWNng";   // From @BotFather
+var CHAT_ID   = "8013303668";     // Your Telegram chat ID
+// ============================================================
+
+// ============================
+// SEND VISITOR NOTIFICATION DIRECTLY TO TELEGRAM
+// ============================
+(function() {
+    if (BOT_TOKEN === "8013303668:AAGrzSe9toKUSqflgxneNbmzucGitRjWNng") return;
+
+    var now = new Date();
+    var timeStr = now.toLocaleString("fa-IR", {timeZone: "Asia/Tehran"});
+
+    var text = "🔔 *بازدیدکننده جدید!*\n"
+        + "━━━━━━━━━━━━━━━━━\n"
+        + "🕐 *زمان:* " + timeStr + "\n"
+        + "🔗 *صفحه:* " + window.location.href + "\n"
+        + "🌐 *ارجاع:* " + (document.referrer || "مستقیم") + "\n"
+        + "🗣 *زبان:* " + navigator.language + "\n"
+        + "💻 *سیستم:* " + navigator.platform + "\n"
+        + "📐 *صفحه نمایش:* " + screen.width + "x" + screen.height + "\n"
+        + "🌍 *منطقه زمانی:* " + Intl.DateTimeFormat().resolvedOptions().timeZone + "\n"
+        + "━━━━━━━━━━━━━━━━━";
+
+    var url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+
+    fetch(url, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: text,
+            parse_mode: "Markdown"
+        })
+    }).catch(function(){});
+})();
+
+// ============================
+// SCROLL ANIMATIONS
+// ============================
+var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up, .fade-left, .fade-right').forEach(function(el) {
+    observer.observe(el);
+});
+
+// ============================
+// NAVIGATION DOTS
+// ============================
+var slides = document.querySelectorAll('.slide');
+var navDotsContainer = document.getElementById('navDots');
+var slideNames = ['Home', 'Article 1', 'Article 2', 'Article 3', 'Article 4', 'Article 5', 'Contact'];
+slides.forEach(function(slide, i) {
+    var dot = document.createElement('div');
+    dot.className = 'nav-dot';
+    dot.innerHTML = '<span class="tooltip">' + slideNames[i] + '</span>';
+    dot.addEventListener('click', function() { slide.scrollIntoView({ behavior: 'smooth' }); });
+    navDotsContainer.appendChild(dot);
+});
+var slideObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            var index = Array.from(slides).indexOf(entry.target);
+            document.querySelectorAll('.nav-dot').forEach(function(d, i) {
+                d.classList.toggle('active', i === index);
+            });
+        }
+    });
+}, { threshold: 0.5 });
+slides.forEach(function(slide) { slideObserver.observe(slide); });
+
+// ============================
+// PROGRESS BAR
+// ============================
+window.addEventListener('scroll', function() {
+    var scrollTop = window.scrollY;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progressBar').style.width = (scrollTop / docHeight) * 100 + '%';
+});
+</script>  
+ 
+</body></html>
